@@ -13,7 +13,7 @@ const PORT = process.env.PORT || 3000;
 // Passwords
 const PASSWORD_USER_MAP = {
     'PEC': 'Pandhari',
-    'Aho': 'Rajashri'
+    'Pillya': 'Rajashri'
 };
 
 let messageHistory = [];
