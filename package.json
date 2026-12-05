@@ -1,0 +1,12 @@
+{
+  "name": "rajashri-chat",
+  "version": "1.0.0",
+  "main": "Rajashri.js",
+  "scripts": {
+    "start": "node Rajashri.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
