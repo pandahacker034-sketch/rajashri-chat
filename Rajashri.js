@@ -581,13 +581,13 @@ app.get('/', (req, res) => {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 22px;
+            gap: 18px;
             margin-bottom: 16px;
         }
 
         .ctrl-icon-btn {
-            width: 54px;
-            height: 54px;
+            width: 52px;
+            height: 52px;
             border-radius: 50%;
             border: none;
             display: flex;
@@ -599,8 +599,8 @@ app.get('/', (req, res) => {
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
 
-        .ctrl-icon-btn.muted {
-            background: #6a1b9a;
+        .ctrl-icon-btn.active-mode {
+            background: #c2185b;
         }
 
         .ctrl-icon-btn svg {
@@ -759,6 +759,13 @@ app.get('/', (req, res) => {
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                 </svg>
             </button>
+            <button id="speaker-btn" class="ctrl-icon-btn" aria-label="Toggle Speaker" title="Speaker" onclick="toggleSpeakerCall()">
+                <svg id="speaker-icon-svg" viewBox="0 0 24 24">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+            </button>
             <button id="mute-btn" class="ctrl-icon-btn" aria-label="Mute Mic" title="Mute" onclick="toggleMuteCall()">
                 <svg id="mute-icon-svg" viewBox="0 0 24 24">
                     <rect x="9" y="2" width="6" height="11" rx="3"/>
@@ -806,6 +813,7 @@ app.get('/', (req, res) => {
         let pendingOffer = null;
         let pendingVideoCall = false;
         let isMuted = false;
+        let isSpeakerOn = false;
 
         const LOGIN_STORAGE_KEY = 'rajashri_chat_session_v1';
         const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -838,8 +846,26 @@ app.get('/', (req, res) => {
         const remoteVideo = document.getElementById('remote-video');
         const localVideo = document.getElementById('local-video');
         const acceptCallBtn = document.getElementById('accept-call-btn');
+        const speakerBtn = document.getElementById('speaker-btn');
+        const speakerIconSvg = document.getElementById('speaker-icon-svg');
         const muteBtn = document.getElementById('mute-btn');
         const muteIconSvg = document.getElementById('mute-icon-svg');
+
+        function setNativeCallState(active, speakerEnabled) {
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.setCallState === 'function') {
+                    window.AndroidBridge.setCallState(!!active, !!speakerEnabled);
+                }
+            } catch (e) {}
+        }
+
+        function setNativeSpeaker(speakerEnabled) {
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.setSpeakerphone === 'function') {
+                    window.AndroidBridge.setSpeakerphone(!!speakerEnabled);
+                }
+            } catch (e) {}
+        }
 
         function getSavedSessionPassword() {
             try {
@@ -1107,6 +1133,9 @@ app.get('/', (req, res) => {
             socket.on('incoming_call', (data) => {
                 pendingOffer = data.offer;
                 pendingVideoCall = !!data.video;
+                isSpeakerOn = pendingVideoCall;
+                updateSpeakerButtonUI();
+                setNativeCallState(true, isSpeakerOn);
                 callPartnerLabel.textContent = data.from || partnerName;
                 callStatusLabel.textContent = pendingVideoCall ? 'Incoming Video Call...' : 'Incoming Voice Call...';
                 acceptCallBtn.style.display = 'flex';
@@ -1156,6 +1185,10 @@ app.get('/', (req, res) => {
             localVideo.srcObject = localStream;
             localVideo.style.display = isVideo ? 'block' : 'none';
             remoteVideo.style.display = isVideo ? 'block' : 'none';
+
+            isSpeakerOn = !!isVideo;
+            updateSpeakerButtonUI();
+            setNativeCallState(true, isSpeakerOn);
 
             localStream.getTracks().forEach(track => {
                 peerConnection.addTrack(track, localStream);
@@ -1224,9 +1257,33 @@ app.get('/', (req, res) => {
             }
         }
 
+        function updateSpeakerButtonUI() {
+            if (isSpeakerOn) {
+                speakerBtn.classList.add('active-mode');
+                speakerBtn.setAttribute('title', 'Speaker On');
+                speakerIconSvg.innerHTML =
+                    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>' +
+                    '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>' +
+                    '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+            } else {
+                speakerBtn.classList.remove('active-mode');
+                speakerBtn.setAttribute('title', 'Earpiece');
+                speakerIconSvg.innerHTML =
+                    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>' +
+                    '<line x1="23" y1="9" x2="17" y2="15"/>' +
+                    '<line x1="17" y1="9" x2="23" y2="15"/>';
+            }
+        }
+
+        function toggleSpeakerCall() {
+            isSpeakerOn = !isSpeakerOn;
+            updateSpeakerButtonUI();
+            setNativeSpeaker(isSpeakerOn);
+        }
+
         function updateMuteButtonUI() {
             if (isMuted) {
-                muteBtn.classList.add('muted');
+                muteBtn.classList.add('active-mode');
                 muteBtn.setAttribute('aria-label', 'Unmute Mic');
                 muteBtn.setAttribute('title', 'Unmute');
                 muteIconSvg.innerHTML =
@@ -1236,7 +1293,7 @@ app.get('/', (req, res) => {
                     '<line x1="12" y1="19" x2="12" y2="23"/>' +
                     '<line x1="8" y1="23" x2="16" y2="23"/>';
             } else {
-                muteBtn.classList.remove('muted');
+                muteBtn.classList.remove('active-mode');
                 muteBtn.setAttribute('aria-label', 'Mute Mic');
                 muteBtn.setAttribute('title', 'Mute');
                 muteIconSvg.innerHTML =
@@ -1276,7 +1333,10 @@ app.get('/', (req, res) => {
             remoteVideo.srcObject = null;
             pendingOffer = null;
             isMuted = false;
+            isSpeakerOn = false;
             updateMuteButtonUI();
+            updateSpeakerButtonUI();
+            setNativeCallState(false, false);
             acceptCallBtn.style.display = 'none';
             callModal.style.display = 'none';
         }
