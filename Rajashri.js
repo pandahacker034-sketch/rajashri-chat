@@ -9,6 +9,7 @@ const io = new Server(server, {
 });
 
 const PORT = process.env.PORT || 3000;
+const APP_TIMEZONE = 'Asia/Kolkata';
 
 const PASSWORD_USER_MAP = {
     'PEC': 'Pandhari',
@@ -22,6 +23,16 @@ const lastSeenMap = new Map();
 const userMessageTimes = new Map();
 const RATE_LIMIT_MS = 400;
 const activeUsers = new Map();
+let latestCallAlert = null;
+
+function formatISTTime(dateObj = new Date()) {
+    return dateObj.toLocaleTimeString('en-IN', {
+        timeZone: APP_TIMEZONE,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    }).toUpperCase();
+}
 
 function escapeHTML(str) {
     if (typeof str !== 'string') return '';
@@ -32,6 +43,34 @@ function escapeHTML(str) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
 }
+
+app.get('/recent-updates', (req, res) => {
+    const password = String(req.query.password || '').trim();
+    const since = Number(req.query.since || 0);
+    const currentUser = PASSWORD_USER_MAP[password];
+
+    if (!currentUser) {
+        return res.status(401).json({ error: 'Invalid password' });
+    }
+
+    const partner = currentUser === 'Pandhari' ? 'Rajashri' : 'Pandhari';
+    const partnerMessages = messageHistory.filter(
+        msg => msg.sender === partner && !msg.deleted && Number(msg.createdAt || 0) > since
+    );
+
+    let callAlert = null;
+    if (latestCallAlert && latestCallAlert.to === currentUser && Number(latestCallAlert.createdAt || 0) > since) {
+        callAlert = latestCallAlert;
+    }
+
+    return res.json({
+        user: currentUser,
+        partner: partner,
+        serverNow: Date.now(),
+        messages: partnerMessages,
+        callAlert: callAlert
+    });
+});
 
 app.get('/', (req, res) => {
     res.send(`
@@ -521,6 +560,7 @@ app.get('/', (req, res) => {
             object-fit: cover;
             border: 2px solid #ff4081;
             background: #000;
+            transform: scaleX(-1);
         }
 
         .call-controls {
@@ -705,7 +745,6 @@ app.get('/', (req, res) => {
         let audioChunks = [];
         let isRecording = false;
 
-        // WebRTC Call State
         let peerConnection = null;
         let localStream = null;
         let pendingOffer = null;
@@ -741,6 +780,14 @@ app.get('/', (req, res) => {
         const localVideo = document.getElementById('local-video');
         const acceptCallBtn = document.getElementById('accept-call-btn');
         const muteBtn = document.getElementById('mute-btn');
+
+        function saveCredentialsForBackground(password) {
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.saveSessionPassword === 'function') {
+                    window.AndroidBridge.saveSessionPassword(password);
+                }
+            } catch (e) {}
+        }
 
         function triggerNativeNotification(title, body) {
             try {
@@ -861,6 +908,7 @@ app.get('/', (req, res) => {
 
             socket.on('login_success', (data) => {
                 currentUser = data.username;
+                saveCredentialsForBackground(password);
                 loginScreen.style.display = 'none';
                 chatScreen.style.display = 'flex';
 
@@ -954,7 +1002,6 @@ app.get('/', (req, res) => {
                 }
             });
 
-            // Call Signaling Events
             socket.on('incoming_call', (data) => {
                 pendingOffer = data.offer;
                 pendingVideoCall = !!data.video;
@@ -1390,7 +1437,8 @@ io.on('connection', (socket) => {
         const messageObj = {
             id: Date.now() + Math.random().toString(36).substring(2, 5),
             sender: username,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            createdAt: now,
+            time: formatISTTime(new Date(now)),
             seenBy: isPartnerOnline ? [partner] : [],
             reaction: null,
             replyTo: data.replyToId || null,
@@ -1471,8 +1519,13 @@ io.on('connection', (socket) => {
         }
     });
 
-    // WebRTC Call Signaling
     socket.on('call_user', (data) => {
+        latestCallAlert = {
+            to: data.to,
+            from: username,
+            video: !!data.video,
+            createdAt: Date.now()
+        };
         for (const [sockId, user] of activeUsers.entries()) {
             if (user === data.to) {
                 io.to(sockId).emit('incoming_call', {
@@ -1521,7 +1574,7 @@ io.on('connection', (socket) => {
         const isStillConnected = Array.from(activeUsers.values()).includes(username);
 
         if (!isStillConnected) {
-            const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const timeNow = formatISTTime(new Date());
             lastSeenMap.set(username, timeNow);
             io.emit('user_status_change', {
                 username: username,
