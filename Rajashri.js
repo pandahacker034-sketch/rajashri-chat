@@ -189,21 +189,35 @@ app.get('/', (req, res) => {
         .call-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
 
         .call-btn {
-            background: rgba(255, 64, 129, 0.18);
-            border: 1px solid rgba(255, 128, 171, 0.35);
+            background: rgba(255, 64, 129, 0.14);
+            border: 1px solid rgba(255, 128, 171, 0.32);
             color: #ff80ab;
             border-radius: 50%;
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 16px;
+            transition: 0.2s;
+        }
+
+        .call-btn:active {
+            transform: scale(0.95);
+        }
+
+        .call-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .status-dot {
@@ -567,26 +581,43 @@ app.get('/', (req, res) => {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 16px;
-            margin-bottom: 12px;
+            gap: 22px;
+            margin-bottom: 16px;
         }
 
-        .ctrl-btn {
-            padding: 12px 18px;
-            border-radius: 999px;
+        .ctrl-icon-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
             border: none;
-            font-size: 14px;
-            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
             color: #fff;
             background: #38143d;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
 
-        .accept-btn {
+        .ctrl-icon-btn.muted {
+            background: #6a1b9a;
+        }
+
+        .ctrl-icon-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .accept-icon-btn {
             background: #2e7d32;
         }
 
-        .hangup-btn {
+        .hangup-icon-btn {
             background: #d32f2f;
         }
     </style>
@@ -631,8 +662,17 @@ app.get('/', (req, res) => {
             </div>
 
             <div class="call-actions">
-                <button class="call-btn" title="Voice Call" onclick="startCall(false)">📞</button>
-                <button class="call-btn" title="Video Call" onclick="startCall(true)">📹</button>
+                <button class="call-btn" aria-label="Voice Call" title="Voice Call" onclick="startCall(false)">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                </button>
+                <button class="call-btn" aria-label="Video Call" title="Video Call" onclick="startCall(true)">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="2" y="5" width="14" height="14" rx="2" ry="2"/>
+                        <polygon points="16 10 22 6 22 18 16 14 16 10"/>
+                    </svg>
+                </button>
             </div>
         </div>
 
@@ -714,9 +754,25 @@ app.get('/', (req, res) => {
         </div>
 
         <div class="call-controls">
-            <button id="accept-call-btn" class="ctrl-btn accept-btn" style="display:none;" onclick="acceptIncomingCall()">Accept</button>
-            <button id="mute-btn" class="ctrl-btn" onclick="toggleMuteCall()">Mute</button>
-            <button class="ctrl-btn hangup-btn" onclick="endCall(true)">End</button>
+            <button id="accept-call-btn" class="ctrl-icon-btn accept-icon-btn" aria-label="Accept Call" title="Accept" style="display:none;" onclick="acceptIncomingCall()">
+                <svg viewBox="0 0 24 24">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+            </button>
+            <button id="mute-btn" class="ctrl-icon-btn" aria-label="Mute Mic" title="Mute" onclick="toggleMuteCall()">
+                <svg id="mute-icon-svg" viewBox="0 0 24 24">
+                    <rect x="9" y="2" width="6" height="11" rx="3"/>
+                    <path d="M5 10v1a7 7 0 0 0 14 0v-1"/>
+                    <line x1="12" y1="18" x2="12" y2="22"/>
+                    <line x1="8" y1="22" x2="16" y2="22"/>
+                </svg>
+            </button>
+            <button class="ctrl-icon-btn hangup-icon-btn" aria-label="End Call" title="End" onclick="endCall(true)">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/>
+                    <line x1="23" y1="1" x2="1" y2="23"/>
+                </svg>
+            </button>
         </div>
     </div>
 
@@ -751,6 +807,9 @@ app.get('/', (req, res) => {
         let pendingVideoCall = false;
         let isMuted = false;
 
+        const LOGIN_STORAGE_KEY = 'rajashri_chat_session_v1';
+        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
         const rtcConfig = {
             iceServers: [
                 { urls: 'stun:stun.l.google.com:19302' },
@@ -780,11 +839,51 @@ app.get('/', (req, res) => {
         const localVideo = document.getElementById('local-video');
         const acceptCallBtn = document.getElementById('accept-call-btn');
         const muteBtn = document.getElementById('mute-btn');
+        const muteIconSvg = document.getElementById('mute-icon-svg');
+
+        function getSavedSessionPassword() {
+            try {
+                let raw = null;
+                if (window.AndroidBridge && typeof window.AndroidBridge.getSavedSession === 'function') {
+                    raw = window.AndroidBridge.getSavedSession();
+                } else {
+                    raw = localStorage.getItem(LOGIN_STORAGE_KEY);
+                }
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.password || !parsed.savedAt) return null;
+                if (Date.now() - Number(parsed.savedAt) > THIRTY_DAYS_MS) {
+                    clearSavedSessionPassword();
+                    return null;
+                }
+                return String(parsed.password);
+            } catch (e) {
+                return null;
+            }
+        }
 
         function saveCredentialsForBackground(password) {
+            const payload = JSON.stringify({
+                password: password,
+                savedAt: Date.now()
+            });
+            try {
+                localStorage.setItem(LOGIN_STORAGE_KEY, payload);
+            } catch (e) {}
             try {
                 if (window.AndroidBridge && typeof window.AndroidBridge.saveSessionPassword === 'function') {
                     window.AndroidBridge.saveSessionPassword(password);
+                }
+            } catch (e) {}
+        }
+
+        function clearSavedSessionPassword() {
+            try {
+                localStorage.removeItem(LOGIN_STORAGE_KEY);
+            } catch (e) {}
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.clearSessionPassword === 'function') {
+                    window.AndroidBridge.clearSessionPassword();
                 }
             } catch (e) {}
         }
@@ -899,6 +998,9 @@ app.get('/', (req, res) => {
             socket.connect();
 
             socket.on('connect_error', (err) => {
+                clearSavedSessionPassword();
+                loginScreen.style.display = 'flex';
+                chatScreen.style.display = 'none';
                 showError(
                     err.message ||
                     'Chukicha Password! Parat try kara.'
@@ -1007,11 +1109,11 @@ app.get('/', (req, res) => {
                 pendingVideoCall = !!data.video;
                 callPartnerLabel.textContent = data.from || partnerName;
                 callStatusLabel.textContent = pendingVideoCall ? 'Incoming Video Call...' : 'Incoming Voice Call...';
-                acceptCallBtn.style.display = 'inline-block';
+                acceptCallBtn.style.display = 'flex';
                 callModal.style.display = 'flex';
                 triggerNativeNotification(
                     data.from || partnerName,
-                    pendingVideoCall ? 'Incoming Video Call 📞' : 'Incoming Voice Call 📞'
+                    pendingVideoCall ? 'Incoming Video Call' : 'Incoming Voice Call'
                 );
             });
 
@@ -1034,6 +1136,14 @@ app.get('/', (req, res) => {
                 cleanupCallLocal();
             });
         }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedPwd = getSavedSessionPassword();
+            if (savedPwd) {
+                pwdInput.value = savedPwd;
+                initSocket(savedPwd);
+            }
+        });
 
         async function createPeerConnection(isVideo) {
             peerConnection = new RTCPeerConnection(rtcConfig);
@@ -1114,13 +1224,36 @@ app.get('/', (req, res) => {
             }
         }
 
+        function updateMuteButtonUI() {
+            if (isMuted) {
+                muteBtn.classList.add('muted');
+                muteBtn.setAttribute('aria-label', 'Unmute Mic');
+                muteBtn.setAttribute('title', 'Unmute');
+                muteIconSvg.innerHTML =
+                    '<line x1="1" y1="1" x2="23" y2="23"/>' +
+                    '<path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/>' +
+                    '<path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/>' +
+                    '<line x1="12" y1="19" x2="12" y2="23"/>' +
+                    '<line x1="8" y1="23" x2="16" y2="23"/>';
+            } else {
+                muteBtn.classList.remove('muted');
+                muteBtn.setAttribute('aria-label', 'Mute Mic');
+                muteBtn.setAttribute('title', 'Mute');
+                muteIconSvg.innerHTML =
+                    '<rect x="9" y="2" width="6" height="11" rx="3"/>' +
+                    '<path d="M5 10v1a7 7 0 0 0 14 0v-1"/>' +
+                    '<line x1="12" y1="18" x2="12" y2="22"/>' +
+                    '<line x1="8" y1="22" x2="16" y2="22"/>';
+            }
+        }
+
         function toggleMuteCall() {
             if (!localStream) return;
             isMuted = !isMuted;
             localStream.getAudioTracks().forEach(track => {
                 track.enabled = !isMuted;
             });
-            muteBtn.textContent = isMuted ? 'Unmute' : 'Mute';
+            updateMuteButtonUI();
         }
 
         function endCall(notifyPartner) {
@@ -1143,7 +1276,7 @@ app.get('/', (req, res) => {
             remoteVideo.srcObject = null;
             pendingOffer = null;
             isMuted = false;
-            muteBtn.textContent = 'Mute';
+            updateMuteButtonUI();
             acceptCallBtn.style.display = 'none';
             callModal.style.display = 'none';
         }
