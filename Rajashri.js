@@ -10,7 +10,6 @@ const io = new Server(server, {
 
 const PORT = process.env.PORT || 3000;
 
-// Passwords
 const PASSWORD_USER_MAP = {
     'PEC': 'Pandhari',
     'Pillya': 'Rajashri'
@@ -66,7 +65,7 @@ app.get('/', (req, res) => {
             align-items: center;
             height: 100vh;
             padding: 20px;
-            background: linear-gradient(135deg, #1a091d 0%, #0d040e 100%);
+            background: radial-gradient(circle at top, #2d1430 0%, #120913 75%);
         }
 
         .login-card {
@@ -76,9 +75,9 @@ app.get('/', (req, res) => {
             border-radius: 16px;
             width: 100%;
             max-width: 360px;
-            box-shadow: 0 8px 32px rgba(255, 64, 129, 0.2);
+            box-shadow: 0 8px 32px rgba(255, 64, 129, 0.25);
             text-align: center;
-            border: 1px solid rgba(255, 128, 171, 0.2);
+            border: 1px solid rgba(255, 128, 171, 0.25);
         }
 
         .login-card h2 {
@@ -94,7 +93,7 @@ app.get('/', (req, res) => {
             margin-bottom: 15px;
             border: 1px solid #4a154b;
             border-radius: 10px;
-            background: #1a091d;
+            background: rgba(26, 9, 29, 0.9);
             color: #f3e5f5;
             font-size: 16px;
             outline: none;
@@ -115,10 +114,6 @@ app.get('/', (req, res) => {
             box-shadow: 0 4px 12px rgba(255,64,129,0.3);
         }
 
-        .login-card button:active {
-            transform: scale(0.98);
-        }
-
         .error-msg {
             color: #ff5252;
             font-size: 14px;
@@ -136,7 +131,7 @@ app.get('/', (req, res) => {
         }
 
         .header {
-            background-color: #1f0b24;
+            background-color: rgba(31, 11, 36, 0.94);
             padding: 12px 16px;
             display: flex;
             align-items: center;
@@ -150,6 +145,26 @@ app.get('/', (req, res) => {
             align-items: center;
             gap: 12px;
             flex: 1;
+        }
+
+        .call-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .call-btn {
+            background: rgba(255, 64, 129, 0.18);
+            border: 1px solid rgba(255, 128, 171, 0.35);
+            color: #ff80ab;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
         }
 
         .status-dot {
@@ -194,7 +209,7 @@ app.get('/', (req, res) => {
             flex: 1;
             overflow-y: auto;
             padding: 16px;
-            background: radial-gradient(circle at center, #1a091d 0%, #0d040e 100%);
+            background: radial-gradient(circle at center, #250f28 0%, #120913 85%);
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -211,22 +226,22 @@ app.get('/', (req, res) => {
             position: relative;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
         }
 
         .message.sent {
             align-self: flex-end;
-            background: linear-gradient(135deg, #880e4f 0%, #ad1457 100%);
+            background: linear-gradient(135deg, rgba(136, 14, 79, 0.92) 0%, rgba(173, 20, 87, 0.92) 100%);
             color: #fff;
             border-top-right-radius: 2px;
         }
 
         .message.received {
             align-self: flex-start;
-            background-color: #26102a;
+            background-color: rgba(38, 16, 42, 0.9);
             color: #f3e5f5;
             border-top-left-radius: 2px;
-            border: 1px solid rgba(255,128,171,0.1);
+            border: 1px solid rgba(255,128,171,0.15);
         }
 
         .message.deleted {
@@ -285,7 +300,7 @@ app.get('/', (req, res) => {
 
         .message .time {
             font-size: 10px;
-            color: rgba(255,255,255,0.6);
+            color: rgba(255,255,255,0.65);
             text-align: right;
         }
 
@@ -300,7 +315,7 @@ app.get('/', (req, res) => {
         .seen-icon svg {
             width: 14px;
             height: 14px;
-            fill: rgba(255,255,255,0.6);
+            fill: rgba(255,255,255,0.65);
         }
 
         .message.sent.seen .seen-icon svg {
@@ -327,7 +342,7 @@ app.get('/', (req, res) => {
         }
 
         .input-area {
-            background-color: #1f0b24;
+            background-color: rgba(31, 11, 36, 0.94);
             padding: 10px 14px;
             display: flex;
             align-items: center;
@@ -449,8 +464,90 @@ app.get('/', (req, res) => {
             cursor: pointer;
         }
 
-        .action-menu button:hover {
+        #call-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 4, 15, 0.96);
+            z-index: 200;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 18px;
+        }
+
+        .call-header {
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .call-partner-title {
+            font-size: 24px;
+            color: #ff80ab;
+            font-weight: 700;
+        }
+
+        .call-state-text {
+            font-size: 14px;
+            color: #d1b3ff;
+            margin-top: 6px;
+        }
+
+        .video-stage {
+            position: relative;
+            flex: 1;
+            margin: 18px 0;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #1a091d;
+            border: 1px solid rgba(255,128,171,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #remote-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #local-video {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            width: 105px;
+            height: 150px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid #ff4081;
+            background: #000;
+        }
+
+        .call-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .ctrl-btn {
+            padding: 12px 18px;
+            border-radius: 999px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
             background: #38143d;
+        }
+
+        .accept-btn {
+            background: #2e7d32;
+        }
+
+        .hangup-btn {
+            background: #d32f2f;
         }
     </style>
 </head>
@@ -491,6 +588,11 @@ app.get('/', (req, res) => {
                         Offline
                     </span>
                 </div>
+            </div>
+
+            <div class="call-actions">
+                <button class="call-btn" title="Voice Call" onclick="startCall(false)">📞</button>
+                <button class="call-btn" title="Video Call" onclick="startCall(true)">📹</button>
             </div>
         </div>
 
@@ -560,6 +662,24 @@ app.get('/', (req, res) => {
         </div>
     </div>
 
+    <div id="call-modal">
+        <div class="call-header">
+            <div id="call-partner-label" class="call-partner-title">Partner</div>
+            <div id="call-status-label" class="call-state-text">Connecting...</div>
+        </div>
+
+        <div class="video-stage">
+            <video id="remote-video" autoplay playsinline></video>
+            <video id="local-video" autoplay playsinline muted></video>
+        </div>
+
+        <div class="call-controls">
+            <button id="accept-call-btn" class="ctrl-btn accept-btn" style="display:none;" onclick="acceptIncomingCall()">Accept</button>
+            <button id="mute-btn" class="ctrl-btn" onclick="toggleMuteCall()">Mute</button>
+            <button class="ctrl-btn hangup-btn" onclick="endCall(true)">End</button>
+        </div>
+    </div>
+
     <div id="img-modal" onclick="this.style.display='none'">
         <img id="modal-img" src="" />
     </div>
@@ -585,6 +705,20 @@ app.get('/', (req, res) => {
         let audioChunks = [];
         let isRecording = false;
 
+        // WebRTC Call State
+        let peerConnection = null;
+        let localStream = null;
+        let pendingOffer = null;
+        let pendingVideoCall = false;
+        let isMuted = false;
+
+        const rtcConfig = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        };
+
         const loginScreen = document.getElementById('login-screen');
         const chatScreen = document.getElementById('chat-screen');
         const loginError = document.getElementById('login-error');
@@ -599,6 +733,35 @@ app.get('/', (req, res) => {
         const replyBar = document.getElementById('reply-preview-bar');
         const replyText = document.getElementById('reply-preview-text');
         const actionMenu = document.getElementById('action-menu');
+
+        const callModal = document.getElementById('call-modal');
+        const callPartnerLabel = document.getElementById('call-partner-label');
+        const callStatusLabel = document.getElementById('call-status-label');
+        const remoteVideo = document.getElementById('remote-video');
+        const localVideo = document.getElementById('local-video');
+        const acceptCallBtn = document.getElementById('accept-call-btn');
+        const muteBtn = document.getElementById('mute-btn');
+
+        function triggerNativeNotification(title, body) {
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.showNotification === 'function') {
+                    window.AndroidBridge.showNotification(title, body);
+                    return;
+                }
+            } catch (e) {}
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, { body: body });
+                } catch (e) {}
+            }
+        }
+
+        function requestBrowserNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+        }
 
         messagesContainer.addEventListener('scroll', () => {
             const distanceToBottom =
@@ -652,7 +815,6 @@ app.get('/', (req, res) => {
         }
 
         function handleLogin() {
-
             const password = pwdInput.value.trim();
 
             if (!password) {
@@ -662,30 +824,20 @@ app.get('/', (req, res) => {
             }
 
             loginError.style.display = 'none';
-
+            requestBrowserNotificationPermission();
             initSocket(password);
         }
 
-        loginBtn.addEventListener(
-            'click',
-            handleLogin
-        );
+        loginBtn.addEventListener('click', handleLogin);
 
-        pwdInput.addEventListener(
-            'keydown',
-            function(e) {
-
-                if (e.key === 'Enter') {
-
-                    e.preventDefault();
-
-                    handleLogin();
-                }
+        pwdInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleLogin();
             }
-        );
+        });
 
         function initSocket(password) {
-
             if (socket) {
                 socket.disconnect();
             }
@@ -699,282 +851,268 @@ app.get('/', (req, res) => {
 
             socket.connect();
 
-            socket.on(
-                'connect_error',
-                (err) => {
+            socket.on('connect_error', (err) => {
+                showError(
+                    err.message ||
+                    'Chukicha Password! Parat try kara.'
+                );
+                socket.disconnect();
+            });
 
-                    showError(
-                        err.message ||
-                        'Chukicha Password! Parat try kara.'
-                    );
+            socket.on('login_success', (data) => {
+                currentUser = data.username;
+                loginScreen.style.display = 'none';
+                chatScreen.style.display = 'flex';
 
-                    socket.disconnect();
-                }
-            );
+                partnerName =
+                    currentUser === 'Pandhari'
+                        ? 'Rajashri'
+                        : 'Pandhari';
 
-            socket.on(
-                'login_success',
-                (data) => {
+                chatPartnerName.textContent = partnerName;
 
-                    currentUser = data.username;
+                updatePartnerStatus(
+                    data.onlineUsers.includes(partnerName),
+                    data.lastSeen
+                );
 
-                    loginScreen.style.display = 'none';
-                    chatScreen.style.display = 'flex';
+                messagesContainer.innerHTML = '';
+                data.history.forEach(appendMessage);
+                scrollToBottom();
 
-                    partnerName =
-                        currentUser === 'Pandhari'
-                            ? 'Rajashri'
-                            : 'Pandhari';
+                socket.emit('mark_history_seen');
+            });
 
-                    chatPartnerName.textContent =
-                        partnerName;
-
+            socket.on('user_status_change', (data) => {
+                if (data.username === partnerName) {
                     updatePartnerStatus(
-                        data.onlineUsers.includes(
-                            partnerName
-                        ),
+                        data.online,
                         data.lastSeen
                     );
-
-                    messagesContainer.innerHTML = '';
-
-                    data.history.forEach(
-                        appendMessage
-                    );
-
-                    scrollToBottom();
-
-                    socket.emit(
-                        'mark_history_seen'
-                    );
                 }
-            );
+            });
 
-            socket.on(
-                'user_status_change',
-                (data) => {
+            socket.on('receive_message', (msg) => {
+                appendMessage(msg);
+                scrollToBottom();
 
-                    if (
-                        data.username ===
-                        partnerName
-                    ) {
+                if (msg.sender === partnerName) {
+                    playBeep();
+                    const previewText = msg.text
+                        ? msg.text
+                        : (msg.image ? '📷 Photo sent' : (msg.audio ? '🎤 Voice message' : 'New message'));
+                    triggerNativeNotification(partnerName, previewText);
+                    socket.emit('mark_as_seen', msg.id);
+                }
+            });
 
-                        updatePartnerStatus(
-                            data.online,
-                            data.lastSeen
-                        );
+            socket.on('message_updated', (data) => {
+                const msgDiv = document.getElementById('msg-' + data.id);
+                if (msgDiv) {
+                    if (data.deleted) {
+                        msgDiv.classList.add('deleted');
+                        msgDiv.querySelector('.msg-body').textContent = 'This message was deleted';
+                    } else if (data.text) {
+                        msgDiv.querySelector('.msg-body').textContent = data.text + ' (edited)';
                     }
                 }
-            );
+            });
 
-            socket.on(
-                'receive_message',
-                (msg) => {
+            socket.on('reaction_update', (data) => {
+                const badge = document.getElementById('reaction-' + data.messageId);
+                if (badge) {
+                    badge.textContent = data.reaction;
+                    badge.classList.toggle('active', !!data.reaction);
+                }
+            });
 
-                    appendMessage(msg);
-
-                    scrollToBottom();
-
-                    if (
-                        msg.sender ===
-                        partnerName
-                    ) {
-
-                        playBeep();
-
-                        socket.emit(
-                            'mark_as_seen',
-                            msg.id
-                        );
+            socket.on('user_typing', (data) => {
+                if (data.username === partnerName) {
+                    if (data.typing) {
+                        partnerStatus.textContent = 'Typing...';
+                        partnerStatus.classList.add('typing');
+                    } else {
+                        partnerStatus.textContent = 'Online';
+                        partnerStatus.classList.remove('typing');
                     }
                 }
-            );
+            });
 
-            socket.on(
-                'message_updated',
-                (data) => {
-
-                    const msgDiv =
-                        document.getElementById(
-                            'msg-' + data.id
-                        );
-
-                    if (msgDiv) {
-
-                        if (data.deleted) {
-
-                            msgDiv.classList.add(
-                                'deleted'
-                            );
-
-                            msgDiv.querySelector(
-                                '.msg-body'
-                            ).textContent =
-                                'This message was deleted';
-
-                        } else if (data.text) {
-
-                            msgDiv.querySelector(
-                                '.msg-body'
-                            ).textContent =
-                                data.text +
-                                ' (edited)';
-                        }
+            socket.on('message_seen_update', (data) => {
+                if (data.viewer === partnerName) {
+                    const messageElement = document.getElementById('msg-' + data.messageId);
+                    if (messageElement && messageElement.classList.contains('sent')) {
+                        messageElement.classList.add('seen');
                     }
                 }
-            );
+            });
 
-            socket.on(
-                'reaction_update',
-                (data) => {
-
-                    const badge =
-                        document.getElementById(
-                            'reaction-' +
-                            data.messageId
-                        );
-
-                    if (badge) {
-
-                        badge.textContent =
-                            data.reaction;
-
-                        badge.classList.toggle(
-                            'active',
-                            !!data.reaction
-                        );
-                    }
+            socket.on('history_seen_update', (data) => {
+                if (data.viewer === partnerName) {
+                    const sentMessages = messagesContainer.querySelectorAll('.message.sent:not(.seen)');
+                    sentMessages.forEach(msg => msg.classList.add('seen'));
                 }
-            );
+            });
 
-            socket.on(
-                'user_typing',
-                (data) => {
+            // Call Signaling Events
+            socket.on('incoming_call', (data) => {
+                pendingOffer = data.offer;
+                pendingVideoCall = !!data.video;
+                callPartnerLabel.textContent = data.from || partnerName;
+                callStatusLabel.textContent = pendingVideoCall ? 'Incoming Video Call...' : 'Incoming Voice Call...';
+                acceptCallBtn.style.display = 'inline-block';
+                callModal.style.display = 'flex';
+                triggerNativeNotification(
+                    data.from || partnerName,
+                    pendingVideoCall ? 'Incoming Video Call 📞' : 'Incoming Voice Call 📞'
+                );
+            });
 
-                    if (
-                        data.username ===
-                        partnerName
-                    ) {
-
-                        if (data.typing) {
-
-                            partnerStatus.textContent =
-                                'Typing...';
-
-                            partnerStatus.classList.add(
-                                'typing'
-                            );
-
-                        } else {
-
-                            partnerStatus.textContent =
-                                'Online';
-
-                            partnerStatus.classList.remove(
-                                'typing'
-                            );
-                        }
-                    }
+            socket.on('call_answered', async (data) => {
+                if (peerConnection && data.answer) {
+                    await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                    callStatusLabel.textContent = 'Connected';
                 }
-            );
+            });
 
-            socket.on(
-                'message_seen_update',
-                (data) => {
-
-                    if (
-                        data.viewer ===
-                        partnerName
-                    ) {
-
-                        const messageElement =
-                            document.getElementById(
-                                'msg-' +
-                                data.messageId
-                            );
-
-                        if (
-                            messageElement &&
-                            messageElement.classList.contains(
-                                'sent'
-                            )
-                        ) {
-
-                            messageElement.classList.add(
-                                'seen'
-                            );
-                        }
-                    }
+            socket.on('ice_candidate', async (data) => {
+                if (peerConnection && data.candidate) {
+                    try {
+                        await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+                    } catch (e) {}
                 }
-            );
+            });
 
-            socket.on(
-                'history_seen_update',
-                (data) => {
-
-                    if (
-                        data.viewer ===
-                        partnerName
-                    ) {
-
-                        const sentMessages =
-                            messagesContainer.querySelectorAll(
-                                '.message.sent:not(.seen)'
-                            );
-
-                        sentMessages.forEach(
-                            msg =>
-                                msg.classList.add(
-                                    'seen'
-                                )
-                        );
-                    }
-                }
-            );
+            socket.on('call_ended', () => {
+                cleanupCallLocal();
+            });
         }
 
-        function updatePartnerStatus(
-            isOnline,
-            lastSeenTime
-        ) {
+        async function createPeerConnection(isVideo) {
+            peerConnection = new RTCPeerConnection(rtcConfig);
 
-            if (
-                partnerStatus.classList.contains(
-                    'typing'
-                )
-            ) return;
+            localStream = await navigator.mediaDevices.getUserMedia({
+                audio: true,
+                video: isVideo ? { facingMode: 'user' } : false
+            });
+
+            localVideo.srcObject = localStream;
+            localVideo.style.display = isVideo ? 'block' : 'none';
+            remoteVideo.style.display = isVideo ? 'block' : 'none';
+
+            localStream.getTracks().forEach(track => {
+                peerConnection.addTrack(track, localStream);
+            });
+
+            peerConnection.ontrack = (event) => {
+                if (event.streams && event.streams[0]) {
+                    remoteVideo.srcObject = event.streams[0];
+                }
+            };
+
+            peerConnection.onicecandidate = (event) => {
+                if (event.candidate && socket && partnerName) {
+                    socket.emit('ice_candidate', {
+                        to: partnerName,
+                        candidate: event.candidate
+                    });
+                }
+            };
+        }
+
+        async function startCall(isVideo) {
+            if (!socket || !partnerName) return alert('Pehle chat mein login karein.');
+            try {
+                acceptCallBtn.style.display = 'none';
+                callPartnerLabel.textContent = partnerName;
+                callStatusLabel.textContent = isVideo ? 'Calling (Video)...' : 'Calling (Voice)...';
+                callModal.style.display = 'flex';
+
+                await createPeerConnection(isVideo);
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+
+                socket.emit('call_user', {
+                    to: partnerName,
+                    from: currentUser,
+                    offer: offer,
+                    video: isVideo
+                });
+            } catch (err) {
+                alert('Mic/Camera permission zaroori hai call ke liye.');
+                cleanupCallLocal();
+            }
+        }
+
+        async function acceptIncomingCall() {
+            if (!pendingOffer || !socket) return;
+            try {
+                acceptCallBtn.style.display = 'none';
+                callStatusLabel.textContent = 'Connecting...';
+
+                await createPeerConnection(pendingVideoCall);
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(pendingOffer));
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+
+                socket.emit('answer_call', {
+                    to: partnerName,
+                    answer: answer
+                });
+                callStatusLabel.textContent = 'Connected';
+                pendingOffer = null;
+            } catch (err) {
+                alert('Call connect nahi ho paya.');
+                endCall(true);
+            }
+        }
+
+        function toggleMuteCall() {
+            if (!localStream) return;
+            isMuted = !isMuted;
+            localStream.getAudioTracks().forEach(track => {
+                track.enabled = !isMuted;
+            });
+            muteBtn.textContent = isMuted ? 'Unmute' : 'Mute';
+        }
+
+        function endCall(notifyPartner) {
+            if (notifyPartner && socket && partnerName) {
+                socket.emit('end_call', { to: partnerName });
+            }
+            cleanupCallLocal();
+        }
+
+        function cleanupCallLocal() {
+            if (peerConnection) {
+                peerConnection.close();
+                peerConnection = null;
+            }
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+            localVideo.srcObject = null;
+            remoteVideo.srcObject = null;
+            pendingOffer = null;
+            isMuted = false;
+            muteBtn.textContent = 'Mute';
+            acceptCallBtn.style.display = 'none';
+            callModal.style.display = 'none';
+        }
+
+        function updatePartnerStatus(isOnline, lastSeenTime) {
+            if (partnerStatus.classList.contains('typing')) return;
 
             if (isOnline) {
-
-                partnerStatus.textContent =
-                    'Online';
-
-                partnerStatus.classList.add(
-                    'online'
-                );
-
-                statusDot.classList.add(
-                    'online'
-                );
-
+                partnerStatus.textContent = 'Online';
+                partnerStatus.classList.add('online');
+                statusDot.classList.add('online');
             } else {
-
-                const timeStr =
-                    lastSeenTime
-                        ? 'Last seen ' +
-                          lastSeenTime
-                        : 'Offline';
-
-                partnerStatus.textContent =
-                    timeStr;
-
-                partnerStatus.classList.remove(
-                    'online'
-                );
-
-                statusDot.classList.remove(
-                    'online'
-                );
+                const timeStr = lastSeenTime ? 'Last seen ' + lastSeenTime : 'Offline';
+                partnerStatus.textContent = timeStr;
+                partnerStatus.classList.remove('online');
+                statusDot.classList.remove('online');
             }
         }
 
@@ -986,534 +1124,220 @@ app.get('/', (req, res) => {
             '</svg>';
 
         function openModal(src) {
-
-            document.getElementById(
-                'modal-img'
-            ).src = src;
-
-            document.getElementById(
-                'img-modal'
-            ).style.display = 'flex';
+            document.getElementById('modal-img').src = src;
+            document.getElementById('img-modal').style.display = 'flex';
         }
 
         function showContextMenu(e, msg) {
-
             e.preventDefault();
-
             selectedMessageData = msg;
+            const isSent = msg.sender === currentUser;
 
-            const isSent =
-                msg.sender === currentUser;
+            document.getElementById('edit-opt-btn').style.display =
+                isSent && !msg.deleted && msg.text ? 'block' : 'none';
 
-            document.getElementById(
-                'edit-opt-btn'
-            ).style.display =
-                isSent &&
-                !msg.deleted &&
-                msg.text
-                    ? 'block'
-                    : 'none';
+            document.getElementById('del-opt-btn').style.display =
+                isSent && !msg.deleted ? 'block' : 'none';
 
-            document.getElementById(
-                'del-opt-btn'
-            ).style.display =
-                isSent &&
-                !msg.deleted
-                    ? 'block'
-                    : 'none';
-
-            actionMenu.style.left =
-                Math.min(
-                    e.pageX,
-                    window.innerWidth - 120
-                ) + 'px';
-
-            actionMenu.style.top =
-                Math.min(
-                    e.pageY,
-                    window.innerHeight - 100
-                ) + 'px';
-
-            actionMenu.style.display =
-                'flex';
+            actionMenu.style.left = Math.min(e.pageX, window.innerWidth - 120) + 'px';
+            actionMenu.style.top = Math.min(e.pageY, window.innerHeight - 100) + 'px';
+            actionMenu.style.display = 'flex';
         }
 
         function triggerReply() {
-
-            activeReplyId =
-                selectedMessageData.id;
-
-            replyText.textContent =
-                'Replying to: ' +
-                (
-                    selectedMessageData.text ||
-                    'Media'
-                );
-
-            replyBar.style.display =
-                'flex';
-
-            actionMenu.style.display =
-                'none';
+            activeReplyId = selectedMessageData.id;
+            replyText.textContent = 'Replying to: ' + (selectedMessageData.text || 'Media');
+            replyBar.style.display = 'flex';
+            actionMenu.style.display = 'none';
         }
 
         function cancelReply() {
-
             activeReplyId = null;
-
-            replyBar.style.display =
-                'none';
+            replyBar.style.display = 'none';
         }
 
         function triggerEdit() {
-
-            actionMenu.style.display =
-                'none';
-
-            const newText =
-                prompt(
-                    'Edit message:',
-                    selectedMessageData.text
-                );
-
-            if (
-                newText &&
-                newText.trim()
-            ) {
-
-                socket.emit(
-                    'edit_message',
-                    {
-                        messageId:
-                            selectedMessageData.id,
-
-                        newText:
-                            newText.trim()
-                    }
-                );
+            actionMenu.style.display = 'none';
+            const newText = prompt('Edit message:', selectedMessageData.text);
+            if (newText && newText.trim()) {
+                socket.emit('edit_message', {
+                    messageId: selectedMessageData.id,
+                    newText: newText.trim()
+                });
             }
         }
 
         function triggerDelete() {
-
-            actionMenu.style.display =
-                'none';
-
-            if (
-                confirm(
-                    'Delete this message for everyone?'
-                )
-            ) {
-
-                socket.emit(
-                    'delete_message',
-                    {
-                        messageId:
-                            selectedMessageData.id
-                    }
-                );
+            actionMenu.style.display = 'none';
+            if (confirm('Delete this message for everyone?')) {
+                socket.emit('delete_message', {
+                    messageId: selectedMessageData.id
+                });
             }
         }
 
         function toggleReaction(msgId) {
-
-            socket.emit(
-                'toggle_reaction',
-                {
-                    messageId: msgId,
-                    reaction: '❤️'
-                }
-            );
+            socket.emit('toggle_reaction', {
+                messageId: msgId,
+                reaction: '❤️'
+            });
         }
 
         function appendMessage(msg) {
-
-            const div =
-                document.createElement('div');
-
-            const isSent =
-                msg.sender === currentUser;
+            const div = document.createElement('div');
+            const isSent = msg.sender === currentUser;
 
             div.className =
                 'message ' +
-                (isSent
-                    ? 'sent'
-                    : 'received') +
-                (msg.deleted
-                    ? ' deleted'
-                    : '');
+                (isSent ? 'sent' : 'received') +
+                (msg.deleted ? ' deleted' : '');
 
-            if (
-                isSent &&
-                msg.seenBy.includes(
-                    partnerName
-                )
-            ) {
-
-                div.classList.add(
-                    'seen'
-                );
+            if (isSent && msg.seenBy.includes(partnerName)) {
+                div.classList.add('seen');
             }
 
-            div.id =
-                'msg-' + msg.id;
-
-            div.ondblclick =
-                () => toggleReaction(
-                    msg.id
-                );
-
-            div.oncontextmenu =
-                (e) =>
-                    showContextMenu(
-                        e,
-                        msg
-                    );
+            div.id = 'msg-' + msg.id;
+            div.ondblclick = () => toggleReaction(msg.id);
+            div.oncontextmenu = (e) => showContextMenu(e, msg);
 
             let contentHTML = '';
 
             if (msg.replyTo) {
-
-                contentHTML +=
-                    '<div class="quoted-reply">' +
-                    'Replying to a message' +
-                    '</div>';
+                contentHTML += '<div class="quoted-reply">Replying to a message</div>';
             }
 
             if (msg.deleted) {
-
-                contentHTML +=
-                    '<div class="msg-body">' +
-                    'This message was deleted' +
-                    '</div>';
-
+                contentHTML += '<div class="msg-body">This message was deleted</div>';
             } else if (msg.image) {
-
                 contentHTML +=
-                    '<img src="' +
-                    msg.image +
-                    '" class="chat-image" ' +
-                    'onclick="openModal(\\'' +
-                    msg.image +
-                    '\\')" />';
-
+                    '<img src="' + msg.image + '" class="chat-image" ' +
+                    'onclick="openModal(\\'' + msg.image + '\\')" />';
             } else if (msg.audio) {
-
                 contentHTML +=
-                    '<audio controls ' +
-                    'class="audio-player" src="' +
-                    msg.audio +
-                    '"></audio>';
-
+                    '<audio controls class="audio-player" src="' + msg.audio + '"></audio>';
             } else {
-
-                contentHTML +=
-                    '<div class="msg-body">' +
-                    msg.text +
-                    '</div>';
+                contentHTML += '<div class="msg-body">' + msg.text + '</div>';
             }
 
-            const reactionActive =
-                msg.reaction
-                    ? 'active'
-                    : '';
-
-            const reactionText =
-                msg.reaction || '';
+            const reactionActive = msg.reaction ? 'active' : '';
+            const reactionText = msg.reaction || '';
 
             div.innerHTML =
                 contentHTML +
-
-                '<div id="reaction-' +
-                msg.id +
-                '" class="reaction-badge ' +
-                reactionActive +
-                '">' +
+                '<div id="reaction-' + msg.id + '" class="reaction-badge ' + reactionActive + '">' +
                 reactionText +
                 '</div>' +
-
                 '<div class="message-meta-wrapper">' +
-
-                '<div class="time">' +
-                msg.time +
-                '</div>' +
-
-                (
-                    isSent
-                        ? '<div class="seen-icon">' +
-                          seenSvg +
-                          '</div>'
-                        : ''
-                ) +
-
+                '<div class="time">' + msg.time + '</div>' +
+                (isSent ? '<div class="seen-icon">' + seenSvg + '</div>' : '') +
                 '</div>';
 
-            messagesContainer.appendChild(
-                div
-            );
+            messagesContainer.appendChild(div);
         }
 
         function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text || !socket) return;
 
-            const text =
-                messageInput.value.trim();
+            socket.emit('send_message', {
+                text,
+                replyToId: activeReplyId
+            });
 
-            if (
-                !text ||
-                !socket
-            ) return;
-
-            socket.emit(
-                'send_message',
-                {
-                    text,
-                    replyToId:
-                        activeReplyId
-                }
-            );
-
-            messageInput.value =
-                '';
-
+            messageInput.value = '';
             cancelReply();
-
             handleTyping(true);
         }
 
         function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file || !socket) return;
 
-            const file =
-                e.target.files[0];
-
-            if (
-                !file ||
-                !socket
-            ) return;
-
-            if (
-                file.size >
-                5 * 1024 * 1024
-            ) {
-
-                return alert(
-                    'Image 5MB pekhsha lahan pahije'
-                );
+            if (file.size > 5 * 1024 * 1024) {
+                return alert('Image 5MB pekhsha lahan pahije');
             }
 
-            const reader =
-                new FileReader();
-
-            reader.onload =
-                function(evt) {
-
-                    socket.emit(
-                        'send_message',
-                        {
-                            image:
-                                evt.target.result,
-
-                            replyToId:
-                                activeReplyId
-                        }
-                    );
-
-                    cancelReply();
-                };
-
-            reader.readAsDataURL(
-                file
-            );
-
-            e.target.value =
-                '';
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                socket.emit('send_message', {
+                    image: evt.target.result,
+                    replyToId: activeReplyId
+                });
+                cancelReply();
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
         }
 
         async function toggleAudioRecording() {
-
-            const micBtn =
-                document.getElementById(
-                    'mic-btn'
-                );
+            const micBtn = document.getElementById('mic-btn');
 
             if (!isRecording) {
-
                 try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
 
-                    const stream =
-                        await navigator.mediaDevices.getUserMedia(
-                            {
-                                audio: true
-                            }
-                        );
-
-                    mediaRecorder =
-                        new MediaRecorder(
-                            stream
-                        );
-
-                    audioChunks =
-                        [];
-
-                    mediaRecorder.ondataavailable =
-                        e =>
-                            audioChunks.push(
-                                e.data
-                            );
-
-                    mediaRecorder.onstop =
-                        () => {
-
-                            const audioBlob =
-                                new Blob(
-                                    audioChunks,
-                                    {
-                                        type:
-                                            'audio/webm'
-                                    }
-                                );
-
-                            const reader =
-                                new FileReader();
-
-                            reader.onload =
-                                function(evt) {
-
-                                    socket.emit(
-                                        'send_message',
-                                        {
-                                            audio:
-                                                evt.target.result,
-
-                                            replyToId:
-                                                activeReplyId
-                                        }
-                                    );
-
-                                    cancelReply();
-                                };
-
-                            reader.readAsDataURL(
-                                audioBlob
-                            );
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onload = function(evt) {
+                            socket.emit('send_message', {
+                                audio: evt.target.result,
+                                replyToId: activeReplyId
+                            });
+                            cancelReply();
                         };
+                        reader.readAsDataURL(audioBlob);
+                    };
 
                     mediaRecorder.start();
-
-                    isRecording =
-                        true;
-
-                    micBtn.classList.add(
-                        'rec-active'
-                    );
-
+                    isRecording = true;
+                    micBtn.classList.add('rec-active');
                 } catch(err) {
-
-                    alert(
-                        'Mic permission zaroori hai.'
-                    );
+                    alert('Mic permission zaroori hai.');
                 }
-
             } else {
-
                 mediaRecorder.stop();
-
-                isRecording =
-                    false;
-
-                micBtn.classList.remove(
-                    'rec-active'
-                );
+                isRecording = false;
+                micBtn.classList.remove('rec-active');
             }
         }
 
-        function handleTyping(
-            stopImmediately = false
-        ) {
+        function handleTyping(stopImmediately = false) {
+            if (!socket || !partnerName) return;
 
-            if (
-                !socket ||
-                !partnerName
-            ) return;
-
-            if (
-                stopImmediately
-            ) {
-
-                isTyping =
-                    false;
-
-                socket.emit(
-                    'typing_status',
-                    false
-                );
-
-                clearTimeout(
-                    typingTimeout
-                );
-
+            if (stopImmediately) {
+                isTyping = false;
+                socket.emit('typing_status', false);
+                clearTimeout(typingTimeout);
                 return;
             }
 
             if (!isTyping) {
-
-                isTyping =
-                    true;
-
-                socket.emit(
-                    'typing_status',
-                    true
-                );
+                isTyping = true;
+                socket.emit('typing_status', true);
             }
 
-            clearTimeout(
-                typingTimeout
-            );
-
-            typingTimeout =
-                setTimeout(
-                    () => {
-
-                        isTyping =
-                            false;
-
-                        socket.emit(
-                            'typing_status',
-                            false
-                        );
-
-                    },
-                    1500
-                );
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                isTyping = false;
+                socket.emit('typing_status', false);
+            }, 1500);
         }
 
-        messageInput.addEventListener(
-            'keypress',
-            (e) => {
-
-                if (
-                    e.key === 'Enter'
-                ) {
-
-                    sendMessage();
-                }
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
             }
-        );
+        });
 
-        function scrollToBottom(
-            smooth = false
-        ) {
-
-            messagesContainer.scrollTo(
-                {
-                    top:
-                        messagesContainer.scrollHeight,
-
-                    behavior:
-                        smooth
-                            ? 'smooth'
-                            : 'auto'
-                }
-            );
+        function scrollToBottom(smooth = false) {
+            messagesContainer.scrollTo({
+                top: messagesContainer.scrollHeight,
+                behavior: smooth ? 'smooth' : 'auto'
+            });
         }
 
     </script>
@@ -1523,487 +1347,196 @@ app.get('/', (req, res) => {
 });
 
 io.use((socket, next) => {
-
-    const password =
-        socket.handshake.auth.password;
-
-    const username =
-        PASSWORD_USER_MAP[password];
+    const password = socket.handshake.auth.password;
+    const username = PASSWORD_USER_MAP[password];
 
     if (!username) {
-
-        return next(
-            new Error(
-                'Chukicha password! Invalid login.'
-            )
-        );
+        return next(new Error('Chukicha password! Invalid login.'));
     }
 
-    socket.username =
-        username;
-
+    socket.username = username;
     next();
 });
 
 io.on('connection', (socket) => {
+    const username = socket.username;
+    activeUsers.set(socket.id, username);
 
-    const username =
-        socket.username;
+    const connectedUsernames = Array.from(new Set(activeUsers.values()));
+    const partner = username === 'Pandhari' ? 'Rajashri' : 'Pandhari';
 
-    activeUsers.set(
-        socket.id,
-        username
-    );
+    socket.emit('login_success', {
+        username: username,
+        history: messageHistory,
+        onlineUsers: connectedUsernames,
+        lastSeen: lastSeenMap.get(partner) || null
+    });
 
-    const connectedUsernames =
-        Array.from(
-            new Set(
-                activeUsers.values()
-            )
-        );
+    socket.broadcast.emit('user_status_change', {
+        username: username,
+        online: true
+    });
 
-    const partner =
-        username === 'Pandhari'
-            ? 'Rajashri'
-            : 'Pandhari';
+    socket.on('send_message', (data) => {
+        const now = Date.now();
+        const lastMsgTime = userMessageTimes.get(socket.id) || 0;
+        if (now - lastMsgTime < RATE_LIMIT_MS) return;
+        userMessageTimes.set(socket.id, now);
 
-    socket.emit(
-        'login_success',
-        {
-            username:
-                username,
+        if (!data) return;
 
-            history:
-                messageHistory,
+        const isPartnerOnline = Array.from(activeUsers.values()).includes(partner);
 
-            onlineUsers:
-                connectedUsernames,
+        const messageObj = {
+            id: Date.now() + Math.random().toString(36).substring(2, 5),
+            sender: username,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            seenBy: isPartnerOnline ? [partner] : [],
+            reaction: null,
+            replyTo: data.replyToId || null,
+            deleted: false
+        };
 
-            lastSeen:
-                lastSeenMap.get(
-                    partner
-                ) || null
+        if (data.image && typeof data.image === 'string') {
+            messageObj.image = data.image;
+        } else if (data.audio && typeof data.audio === 'string') {
+            messageObj.audio = data.audio;
+        } else if (data.text && typeof data.text === 'string') {
+            const trimmedText = data.text.trim();
+            if (trimmedText.length === 0 || trimmedText.length > 500) return;
+            messageObj.text = escapeHTML(trimmedText);
+        } else {
+            return;
         }
-    );
 
-    socket.broadcast.emit(
-        'user_status_change',
-        {
-            username:
-                username,
-
-            online:
-                true
+        messageHistory.push(messageObj);
+        if (messageHistory.length > MAX_HISTORY) {
+            messageHistory.shift();
         }
-    );
 
-    socket.on(
-        'send_message',
-        (data) => {
+        io.emit('receive_message', messageObj);
+    });
 
-            const now =
-                Date.now();
+    socket.on('edit_message', (data) => {
+        const msg = messageHistory.find(m => m.id === data.messageId && m.sender === username);
+        if (msg && !msg.deleted) {
+            msg.text = escapeHTML(data.newText);
+            io.emit('message_updated', { id: msg.id, text: msg.text });
+        }
+    });
 
-            const lastMsgTime =
-                userMessageTimes.get(
-                    socket.id
-                ) || 0;
+    socket.on('delete_message', (data) => {
+        const msg = messageHistory.find(m => m.id === data.messageId && m.sender === username);
+        if (msg) {
+            msg.deleted = true;
+            delete msg.text;
+            delete msg.image;
+            delete msg.audio;
+            io.emit('message_updated', { id: msg.id, deleted: true });
+        }
+    });
 
-            if (
-                now - lastMsgTime <
-                RATE_LIMIT_MS
-            ) return;
+    socket.on('toggle_reaction', (data) => {
+        const msg = messageHistory.find(m => m.id === data.messageId);
+        if (msg) {
+            msg.reaction = msg.reaction === data.reaction ? null : data.reaction;
+            io.emit('reaction_update', { messageId: msg.id, reaction: msg.reaction || '' });
+        }
+    });
 
-            userMessageTimes.set(
-                socket.id,
-                now
-            );
+    socket.on('typing_status', (isTyping) => {
+        socket.broadcast.emit('user_typing', { username: username, typing: isTyping });
+    });
 
-            if (!data) return;
+    socket.on('mark_as_seen', (messageId) => {
+        const messageIndex = messageHistory.findIndex(msg => msg.id === messageId);
+        if (messageIndex !== -1 && !messageHistory[messageIndex].seenBy.includes(username)) {
+            messageHistory[messageIndex].seenBy.push(username);
+            io.emit('message_seen_update', { messageId: messageId, viewer: username });
+        }
+    });
 
-            const isPartnerOnline =
-                Array.from(
-                    activeUsers.values()
-                ).includes(
-                    partner
-                );
-
-            const messageObj = {
-
-                id:
-                    Date.now() +
-                    Math.random()
-                        .toString(36)
-                        .substring(2, 5),
-
-                sender:
-                    username,
-
-                time:
-                    new Date()
-                        .toLocaleTimeString(
-                            [],
-                            {
-                                hour:
-                                    '2-digit',
-
-                                minute:
-                                    '2-digit'
-                            }
-                        ),
-
-                seenBy:
-                    isPartnerOnline
-                        ? [partner]
-                        : [],
-
-                reaction:
-                    null,
-
-                replyTo:
-                    data.replyToId ||
-                    null,
-
-                deleted:
-                    false
-            };
-
-            if (
-                data.image &&
-                typeof data.image ===
-                    'string'
-            ) {
-
-                messageObj.image =
-                    data.image;
-
-            } else if (
-                data.audio &&
-                typeof data.audio ===
-                    'string'
-            ) {
-
-                messageObj.audio =
-                    data.audio;
-
-            } else if (
-                data.text &&
-                typeof data.text ===
-                    'string'
-            ) {
-
-                const trimmedText =
-                    data.text.trim();
-
-                if (
-                    trimmedText.length === 0 ||
-                    trimmedText.length > 500
-                ) return;
-
-                messageObj.text =
-                    escapeHTML(
-                        trimmedText
-                    );
-
-            } else {
-
-                return;
+    socket.on('mark_history_seen', () => {
+        let historyChanged = false;
+        messageHistory = messageHistory.map(msg => {
+            if (msg.sender !== username && !msg.seenBy.includes(username)) {
+                msg.seenBy.push(username);
+                historyChanged = true;
             }
+            return msg;
+        });
 
-            messageHistory.push(
-                messageObj
-            );
-
-            if (
-                messageHistory.length >
-                MAX_HISTORY
-            ) {
-
-                messageHistory.shift();
-            }
-
-            io.emit(
-                'receive_message',
-                messageObj
-            );
+        if (historyChanged) {
+            io.emit('history_seen_update', { viewer: username });
         }
-    );
+    });
 
-    socket.on(
-        'edit_message',
-        (data) => {
-
-            const msg =
-                messageHistory.find(
-                    m =>
-                        m.id ===
-                            data.messageId &&
-                        m.sender ===
-                            username
-                );
-
-            if (
-                msg &&
-                !msg.deleted
-            ) {
-
-                msg.text =
-                    escapeHTML(
-                        data.newText
-                    );
-
-                io.emit(
-                    'message_updated',
-                    {
-                        id:
-                            msg.id,
-
-                        text:
-                            msg.text
-                    }
-                );
+    // WebRTC Call Signaling
+    socket.on('call_user', (data) => {
+        for (const [sockId, user] of activeUsers.entries()) {
+            if (user === data.to) {
+                io.to(sockId).emit('incoming_call', {
+                    from: username,
+                    offer: data.offer,
+                    video: data.video
+                });
             }
         }
-    );
+    });
 
-    socket.on(
-        'delete_message',
-        (data) => {
-
-            const msg =
-                messageHistory.find(
-                    m =>
-                        m.id ===
-                            data.messageId &&
-                        m.sender ===
-                            username
-                );
-
-            if (msg) {
-
-                msg.deleted =
-                    true;
-
-                delete msg.text;
-                delete msg.image;
-                delete msg.audio;
-
-                io.emit(
-                    'message_updated',
-                    {
-                        id:
-                            msg.id,
-
-                        deleted:
-                            true
-                    }
-                );
+    socket.on('answer_call', (data) => {
+        for (const [sockId, user] of activeUsers.entries()) {
+            if (user === data.to) {
+                io.to(sockId).emit('call_answered', {
+                    from: username,
+                    answer: data.answer
+                });
             }
         }
-    );
+    });
 
-    socket.on(
-        'toggle_reaction',
-        (data) => {
-
-            const msg =
-                messageHistory.find(
-                    m =>
-                        m.id ===
-                        data.messageId
-                );
-
-            if (msg) {
-
-                msg.reaction =
-                    msg.reaction ===
-                    data.reaction
-                        ? null
-                        : data.reaction;
-
-                io.emit(
-                    'reaction_update',
-                    {
-                        messageId:
-                            msg.id,
-
-                        reaction:
-                            msg.reaction ||
-                            ''
-                    }
-                );
+    socket.on('ice_candidate', (data) => {
+        for (const [sockId, user] of activeUsers.entries()) {
+            if (user === data.to) {
+                io.to(sockId).emit('ice_candidate', {
+                    from: username,
+                    candidate: data.candidate
+                });
             }
         }
-    );
+    });
 
-    socket.on(
-        'typing_status',
-        (isTyping) => {
-
-            socket.broadcast.emit(
-                'user_typing',
-                {
-                    username:
-                        username,
-
-                    typing:
-                        isTyping
-                }
-            );
-        }
-    );
-
-    socket.on(
-        'mark_as_seen',
-        (messageId) => {
-
-            const messageIndex =
-                messageHistory.findIndex(
-                    msg =>
-                        msg.id ===
-                        messageId
-                );
-
-            if (
-                messageIndex !== -1 &&
-                !messageHistory[
-                    messageIndex
-                ].seenBy.includes(
-                    username
-                )
-            ) {
-
-                messageHistory[
-                    messageIndex
-                ].seenBy.push(
-                    username
-                );
-
-                io.emit(
-                    'message_seen_update',
-                    {
-                        messageId:
-                            messageId,
-
-                        viewer:
-                            username
-                    }
-                );
+    socket.on('end_call', (data) => {
+        for (const [sockId, user] of activeUsers.entries()) {
+            if (user === data.to) {
+                io.to(sockId).emit('call_ended', { from: username });
             }
         }
-    );
+    });
 
-    socket.on(
-        'mark_history_seen',
-        () => {
+    socket.on('disconnect', () => {
+        activeUsers.delete(socket.id);
+        userMessageTimes.delete(socket.id);
 
-            let historyChanged =
-                false;
+        const isStillConnected = Array.from(activeUsers.values()).includes(username);
 
-            messageHistory =
-                messageHistory.map(
-                    msg => {
-
-                        if (
-                            msg.sender !==
-                                username &&
-                            !msg.seenBy.includes(
-                                username
-                            )
-                        ) {
-
-                            msg.seenBy.push(
-                                username
-                            );
-
-                            historyChanged =
-                                true;
-                        }
-
-                        return msg;
-                    }
-                );
-
-            if (historyChanged) {
-
-                io.emit(
-                    'history_seen_update',
-                    {
-                        viewer:
-                            username
-                    }
-                );
-            }
+        if (!isStillConnected) {
+            const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            lastSeenMap.set(username, timeNow);
+            io.emit('user_status_change', {
+                username: username,
+                online: false,
+                lastSeen: timeNow
+            });
         }
-    );
-
-    socket.on(
-        'disconnect',
-        () => {
-
-            activeUsers.delete(
-                socket.id
-            );
-
-            userMessageTimes.delete(
-                socket.id
-            );
-
-            const isStillConnected =
-                Array.from(
-                    activeUsers.values()
-                ).includes(
-                    username
-                );
-
-            if (!isStillConnected) {
-
-                const timeNow =
-                    new Date()
-                        .toLocaleTimeString(
-                            [],
-                            {
-                                hour:
-                                    '2-digit',
-
-                                minute:
-                                    '2-digit'
-                            }
-                        );
-
-                lastSeenMap.set(
-                    username,
-                    timeNow
-                );
-
-                io.emit(
-                    'user_status_change',
-                    {
-                        username:
-                            username,
-
-                        online:
-                            false,
-
-                        lastSeen:
-                            timeNow
-                    }
-                );
-            }
-        }
-    );
+    });
 });
 
-server.listen(
-    PORT,
-    '0.0.0.0',
-    () => {
-
-        console.log(`
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`
 ================================
    RAJASHRI & PANDHARI CHAT ❤️
 ================================
 Server active on port: ${PORT}
 `);
-    }
-);
+});
